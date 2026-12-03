@@ -101,7 +101,7 @@
     hero.innerHTML = '<div class="hero-row"><div>' +
       '<div class="eyebrow">60일 암송 여정 · Day ' + (dayNo() + 1) + '</div>' +
       '<h1>오늘도 말씀으로<br>하루를 채워요</h1>' +
-      '<p>' + v.ref + ' · ' + (state.read[localDate()] ? '오늘 학습을 마쳤어요' : '읽고, 듣고, 암송해 보세요') + '</p>' +
+      '<p>' + v.ref + ' · ' + (state.read[localDate()] ? '오늘 학습을 마쳤어요' : '읽고 듣고 암송해 보세요') + '</p>' +
       '</div>' + ring(pct) + '</div>' + weekStrip();
   }
 

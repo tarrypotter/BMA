@@ -35,18 +35,19 @@ body{
 .hero:after{content:'';position:absolute;right:-80px;top:-100px;width:280px;height:280px;border-radius:50%;
   background:radial-gradient(circle,#f3ca8347,transparent 68%);pointer-events:none}
 .hero .eyebrow{font-size:10px;letter-spacing:.18em;font-weight:750;color:#dfeede;text-transform:uppercase}
-.hero h1{font-size:26px;line-height:1.34;margin:11px 0 8px;letter-spacing:-1.1px;font-weight:800;color:#fff}
-.hero p{margin:0;font-size:12.5px;line-height:1.6;color:#d7e7d6;word-break:keep-all}
-.hero-row{display:flex;gap:12px;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.hero h1{font-size:25px;line-height:1.36;margin:11px 0 8px;letter-spacing:-1.2px;font-weight:800;color:#fff}
+.hero p{margin:0;font-size:12px;line-height:1.62;color:#d7e7d6;word-break:keep-all;max-width:100%}
+.hero-row{display:flex;gap:10px;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.hero-row>div:first-child{flex:1;min-width:0}
 .ring{width:78px;height:78px;flex:none;position:relative;display:grid;place-items:center;text-align:center}
 .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .ring b{font-size:17px;font-weight:800;color:#fff;letter-spacing:-.6px;line-height:1;margin-top:-5px}
 .ring small{position:absolute;bottom:15px;font-size:8.5px;letter-spacing:.12em;color:#cfe3ce}
-.week{display:flex;gap:5px;margin-top:17px;position:relative;z-index:1}
+.week{display:flex;gap:4px;margin-top:15px;position:relative;z-index:1}
 .wk{flex:1;text-align:center;font-size:9.5px;color:#c2d9c1;font-weight:650}
-.wk i{display:block;height:5px;border-radius:99px;background:#ffffff26;margin-top:6px;transition:background .3s}
+.wk i{display:block;width:15px;height:15px;border-radius:50%;background:#ffffff24;margin:6px auto 0;transition:background .3s,transform .3s}
 .wk.on{color:#fff}
-.wk.on i{background:linear-gradient(90deg,#f8d9a5,#eeb96f)}
+.wk.on i{background:linear-gradient(145deg,#f8d9a5,#eeb96f);transform:scale(1.06)}
 .wk.today i{box-shadow:0 0 0 2px #ffffff40}
 .hero .meter,.hero .herofoot{display:none!important}
 
