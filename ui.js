@@ -282,6 +282,9 @@
       '<div class="fieldrow"><span>언어</span>' + sel('examLang', [['ko', '한국어'], ['en', 'NIV 영어']], testLang()) + '</div>' +
       '<div class="summary"><span>' + esc(label) + '</span><b>' + METHOD[testMode] + '</b>' +
       '<small>' + (testLang() === 'en' ? 'NIV 영어' : '한국어') + ' · 출제 가능 ' + pool.length + '구절</small></div>' +
+      (shortPool(pool, spec) ? '<div class="notice"><p>이 범위는 ' + spec.count + '구절이 필요한데 ' + pool.length + '구절만 준비됐어요. 본문을 먼저 불러오거나 영어 NIV로 바꿔 주세요.</p>' +
+        '<div class="duo"><button type="button" class="btn soft sm" data-action="precache">한국어 60구절 준비</button>' +
+        '<button type="button" class="btn ghost sm" data-ui="uselang">NIV 영어로</button></div></div>' : '') +
       '<button type="button" class="btn primary full tall" data-action="labstart">시험 시작하기' + icon('arrow', 18) + '</button>' +
       '</section></div>';
   }
@@ -292,6 +295,10 @@
     if (m === 'write') return labLegacy(v, 'write');
     if (m === 'order' || m === 'initial' || m === 'keyword' || m === 'truefalse' || m === 'flash') return labQuestion(v, m);
     return '';
+  }
+
+  function shortPool(pool, spec) {
+    return pool.length > 0 && pool.length < spec.count;
   }
 
   function vRun() {
@@ -647,6 +654,12 @@
         veil.innerHTML = icon(on ? 'eye' : 'eyeoff', 17) + '<span>' + (on ? '보이기' : '가리기') + '</span>';
         veil.setAttribute('aria-pressed', on);
       }
+      return;
+    }
+    var useEn = e.target.closest('[data-ui="uselang"]');
+    if (useEn) {
+      state.language = 'en'; save(); render();
+      toast('NIV 영어로 바꿨어요');
       return;
     }
     var vb = e.target.closest('.verse-body.veiled');
