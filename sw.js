@@ -1,5 +1,5 @@
-/* 말씀하루 service worker — offline-first shell, network-first navigation */
-const CACHE = 'malssumharu-v5';
+/* 말씀하루 service worker — 오프라인 셸, 네트워크 우선 내비게이션 */
+const CACHE = 'malssumharu-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -8,8 +8,9 @@ const ASSETS = [
   './icon-512.png',
   './apple-touch-icon.png',
   './favicon-32.png',
-  './ux.css',
-  './ux.js'
+  './styles.css',
+  './app.js',
+  './ui.js'
 ];
 
 self.addEventListener('install', (e) => {
@@ -33,7 +34,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) {
-    // verse text API: network first, fall back to cache
+    // 구절 본문 API: 네트워크 우선, 실패하면 캐시
     e.respondWith(fetch(req).then((r) => r).catch(() => caches.match(req)));
     return;
   }
@@ -58,7 +59,7 @@ self.addEventListener('fetch', (e) => {
         }
         return r;
       }).catch(() => cached);
-      // stale-while-revalidate: instant from cache, fresh copy for the next visit
+      // stale-while-revalidate: 캐시로 즉시 그리고 다음 방문에 새 사본
       return cached || network;
     })
   );
