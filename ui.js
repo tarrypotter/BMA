@@ -508,6 +508,32 @@
       '</div>';
   }
 
+  /* ---------------- navigation ---------------- */
+  let preTestLang = null;
+  navigate = function (p) {
+    var wasTest = page === 'test';
+    if (p === 'test' && !wasTest) {
+      preTestLang = state.language;
+      // 영어 NIV는 항상 준비되어 있어 시험은 영어로 열고, 나갈 때 읽던 언어로 돌아온다
+      if (state.language === 'both') state.language = 'en';
+    }
+    if (p === 'memo') {
+      memoIndex = page === 'detail' || page === 'practice' ? selected : (Number.isInteger(memoIndex) ? memoIndex : todayIndex());
+      memoShow = false; memoScore = null;
+    }
+    if (p === 'test' && testId) {
+      var tv = VERSES.find(function (x) { return x.id === testId; });
+      testScope = tv ? tv.topic : 'today'; quizQueue = [testId]; quizPos = 0;
+    }
+    else if (p === 'test') { quizQueue = []; quizPos = 0; labReset(); }
+    page = p;
+    testResult = null; lastAnswer = ''; reveal = false; blanksRevealed = false;
+    if (p !== 'test' && preTestLang) { state.language = preTestLang; preTestLang = null; }
+    try { save(); } catch (e) { }
+    window.scrollTo(0, 0);
+    render();
+  };
+
   /* ---------------- review (spaced repetition) ---------------- */
   var STEPS = [1, 3, 7, 14, 30, 60, 120];
   function reviews() { if (!state.reviews) state.reviews = {}; return state.reviews; }
@@ -744,7 +770,7 @@
   function boot() {
     if (booted) return;
     booted = true;
-    if (state.language !== 'en') memoLang = 'ko';
+    memoLang = 'ko';
     wireSearch();
     pwa();
     render();
