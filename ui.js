@@ -313,7 +313,7 @@
       '<div class="qcard__top"><span class="pillsoft">' + labTitle(m) + '</span><span class="qid">' + v.id + '</span></div>' +
       (m === 'write' ? '<h2 class="qref">' + esc(v.ref) + '</h2><p class="hint">본문을 가리고 기억나는 대로 적어 보세요. 띄어쓰기와 문장부호는 채점에서 빼요.</p>' :
         m === 'reference' ? '<h2 class="qref lock">' + icon('lock', 18) + ' 정답은 채점 후</h2><p class="hint">아래 말씀은 어디에 기록된 구절일까요?</p>' :
-          m === 'blank' ? '<h2 class="qref">' + esc(v.ref) + '</h2><p class="hint">비어 있는 단어를 채워 보세요.</p>' :
+          m === 'blank' ? '<h2 class="qref">' + esc(v.ref) + '</h2>' :
             m === 'flash' ? '' :
               '<h2 class="qref">' + esc(v.ref) + '</h2>') +
       '<div class="qbody">' + quizBody(v, m) + '</div>' +
