@@ -143,10 +143,9 @@ b, strong { font-weight: 750; }
   font-size: 12.5px; font-weight: 750; color: var(--ink-2);
   transition: transform .13s ease;
 }
-.streakpill span { font-size: 13px; filter: saturate(.2); }
+.streakpill span { font-size: 13px; }
 .streakpill b { color: var(--brand); font-size: 14px; font-variant-numeric: tabular-nums; }
 .streakpill i { font-style: normal; color: var(--muted); font-weight: 650; }
-.streakpill:has(b:not(:empty)) span { filter: none; }
 .streakpill:active { transform: scale(.95); }
 
 .view { display: block; padding-top: 4px; }
