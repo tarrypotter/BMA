@@ -81,7 +81,9 @@
     if (!s) {
       tip = lang === 'en'
         ? '<p class="hint">NIV 본문을 불러오지 못했어요. 아래에서 직접 등록할 수 있어요.</p>'
-        : '<p class="hint">본문을 불러오는 중이에요. 연결을 확인한 뒤 다시 열어 주세요.</p>';
+        : loadFail.has(v.id)
+          ? '<p class="hint">본문을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p><button type="button" class="btn soft sm" data-action="reload">다시 불러오기</button>'
+          : '<p class="hint" role="status">본문을 불러오는 중이에요…</p>';
     }
     var body = s
       ? '<p class="vtext ' + (lang === 'en' ? 'vtext--en' : '') + '">' + esc(s) + '</p>'
@@ -172,7 +174,7 @@
         '" aria-label="' + t + ' ' + TOPICS[t] + '">' + t + '</button>';
     }).join('');
     return '<div class="screen">' +
-      '<div class="sechead"><h1>60구절</h1><span class="pillsm">' + countDone() + ' / 60 학습</span></div>' +
+      '<div class="sechead"><h1>전체 구절</h1><span class="pillsm">' + countDone() + ' / 60 학습</span></div>' +
       '<label class="searchwrap">' + icon('search', 18) +
       '<input class="searchinput" id="search" type="search" placeholder="구절·주제·번호 검색 (로마서, C4)" value="' + esc(search) + '" autocomplete="off">' +
       '</label>' +
@@ -195,7 +197,7 @@
   function vDetail() {
     var v = current();
     return '<div class="screen">' +
-      '<button type="button" class="backlink" data-action="back">' + icon('back', 18) + '60구절</button>' +
+      '<button type="button" class="backlink" data-action="back">' + icon('back', 18) + '전체 구절</button>' +
       verseHero(v, { detail: true }) +
       '<div class="pager"><button type="button" class="pager__btn" data-action="verseprev">' + icon('back', 18) + '이전</button>' +
       '<span class="pager__mid">' + (selected + 1) + ' / 60</span>' +
@@ -282,7 +284,8 @@
       '<div class="fieldrow"><span>언어</span>' + sel('examLang', [['ko', '한국어'], ['en', 'NIV 영어']], testLang()) + '</div>' +
       '<div class="summary"><span>' + esc(label) + '</span><b>' + METHOD[testMode] + '</b>' +
       '<small>' + (testLang() === 'en' ? 'NIV 영어' : '한국어') + ' · 출제 가능 ' + pool.length + '구절</small></div>' +
-      (shortPool(pool, spec) ? '<div class="notice"><p>이 범위는 ' + spec.count + '구절이 필요한데 ' + pool.length + '구절만 준비됐어요. 본문을 먼저 불러오거나 영어 NIV로 바꿔 주세요.</p>' +
+      (shortPool(pool, spec) && testLang() === 'ko' && koLoad !== 'fail' ? '<div class="notice" role="status"><p>한국어 본문을 준비하고 있어요. <span id="koprogress">' + koCount() + '</span> / 60</p></div>'
+        : shortPool(pool, spec) ? '<div class="notice"><p>이 범위는 ' + spec.count + '구절이 필요한데 ' + pool.length + '구절만 준비됐어요. 본문을 먼저 불러오거나 영어 NIV로 바꿔 주세요.</p>' +
         '<div class="duo"><button type="button" class="btn soft sm" data-action="precache">한국어 60구절 준비</button>' +
         '<button type="button" class="btn ghost sm" data-ui="uselang">NIV 영어로</button></div></div>' : '') +
       '<button type="button" class="btn primary full tall" data-action="labstart">시험 시작하기' + icon('arrow', 18) + '</button>' +
@@ -514,8 +517,8 @@
     var wasTest = page === 'test';
     if (p === 'test' && !wasTest) {
       preTestLang = state.language;
-      // 영어 NIV는 항상 준비되어 있어 시험은 영어로 열고, 나갈 때 읽던 언어로 돌아온다
-      if (state.language === 'both') state.language = 'en';
+      // '한·영'으로 읽던 사람은 한국어 시험부터 열고, 나갈 때 읽던 언어로 돌아온다
+      if (state.language === 'both') state.language = 'ko';
     }
     if (p === 'memo') {
       memoIndex = page === 'detail' || page === 'practice' ? selected : (Number.isInteger(memoIndex) ? memoIndex : todayIndex());
@@ -628,9 +631,29 @@
       var p = $1('#cacheprogress');
       if (p) p.textContent = '한국어 저장 ' + VERSES.filter(function (v) { return getText(v, 'ko'); }).length + ' / 60';
     }
+    koLoad = failed ? 'fail' : 'idle';
     toast(failed ? '저장 완료 · ' + failed + '개는 연결을 확인해 주세요' : '한국어 60구절을 저장했어요');
     render();
   };
+
+  /* 한국어 시험에 필요한 본문이 모자라면 알아서 받아 둔다 (한 번에 여섯 구절씩) */
+  var koLoad = 'idle';   /* idle | loading | fail */
+  function koCount() { return VERSES.filter(function (v) { return getText(v, 'ko'); }).length; }
+  async function loadKo() {
+    if (koLoad !== 'idle') return;
+    koLoad = 'loading';
+    var left = VERSES.filter(function (v) { return !getText(v, 'ko'); }), bad = 0;
+    async function run() {
+      while (left.length) {
+        try { await fetchVerse(left.shift(), 'ko'); } catch (e) { bad++; }
+        var p = $1('#koprogress');
+        if (p) p.textContent = koCount();
+      }
+    }
+    await Promise.all([run(), run(), run(), run(), run(), run()]);
+    koLoad = bad ? 'fail' : 'idle';
+    if (page === 'test' && !quizQueue.length) render();
+  }
 
   /* ---------------- render ---------------- */
   render = function () {
@@ -653,6 +676,7 @@
     if (page === 'detail' || page === 'practice') ensure(current());
     if (page === 'memo') ensure(memoVerse());
     if (page === 'test' && quizVerse()) ensure(quizVerse());
+    if (page === 'test' && !quizQueue.length && testLang() === 'ko' && koLoad === 'idle' && shortPool(labPool(), examSpec())) loadKo();
     fx();
   };
 

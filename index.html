@@ -83,26 +83,33 @@
       setTimeout(function () { if (!gone && !document.hidden) location.href = HOME; }, 600);
     }, wait);
   }
+  /* 큐티노트처럼 머리띠 왼쪽 위에 '‹ 앱 모음'으로 놓습니다. 머리띠가 없는 화면에서는 왼쪽 위에 떠 있습니다 */
   function mount() {
     if (document.getElementById('sjBack')) return;
+    document.documentElement.classList.add('sj-from');
     var st = document.createElement('style');
     st.textContent =
-      '#sjBack{position:fixed;left:0;bottom:calc(env(safe-area-inset-bottom,0px) + var(--sj-back-bottom,120px));z-index:2147483000;display:flex;align-items:center;gap:4px;height:40px;padding:0 12px 0 6px;border:0;border-radius:0 20px 20px 0;' +
-      'background:rgba(18,26,22,.78);color:#F4F1E9;font:650 13px/1 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.01em;' +
-      '-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:0 6px 18px -8px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08);' +
-      'cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:width .35s cubic-bezier(.32,.72,0,1),padding .35s cubic-bezier(.32,.72,0,1),transform .15s,opacity .2s;overflow:hidden;white-space:nowrap;max-width:120px}' +
-      '#sjBack svg{width:18px;height:18px;flex:none}#sjBack:active{transform:scale(.94)}' +
-      '#sjBack.mini{height:52px;padding:0;max-width:11px;justify-content:center;border-radius:0 8px 8px 0;opacity:.85}#sjBack.mini svg{width:10px;height:10px;margin-left:-1px}#sjBack.mini span{display:none}#sjBack{animation:sjPeek .6s cubic-bezier(.32,.72,0,1) .3s both}@keyframes sjPeek{0%{transform:translateX(-100%)}60%{transform:translateX(6px)}100%{transform:none}}' +
-      '@media (hover:hover){#sjBack.mini:hover{height:40px;max-width:120px;padding:0 12px 0 6px;border-radius:0 20px 20px 0;opacity:1}#sjBack.mini:hover svg{width:18px;height:18px}#sjBack.mini:hover span{display:inline}}#sjBack span{transition:opacity .2s}' +
-      '@media print{#sjBack{display:none}}';
+      '#sjBack{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147483000;display:inline-flex;align-items:center;gap:1px;height:44px;padding:0 14px 0 6px;border:0;border-radius:22px;' +
+      'background:rgba(18,26,22,.78);color:#F4F1E9;font-family:inherit;font-size:14.5px;font-weight:600;line-height:1;letter-spacing:-.01em;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);' +
+      'cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;white-space:nowrap}' +
+      '#sjBack svg{width:22px;height:22px;flex:none}#sjBack:active{opacity:.7}' +
+      '#sjBack.in{position:static;flex:none;z-index:auto;margin:-4px 0 -4px -8px;padding:0 6px 0 0;border-radius:10px;background:none;color:inherit;-webkit-backdrop-filter:none;backdrop-filter:none}' +
+      '@media print{#sjBack{display:none}}' +
+      '.sj-from .brand__mark{display:none}#sjBack.in+.brand{margin-right:auto}';
     document.head.appendChild(st);
     var b = document.createElement('button');
     b.id = 'sjBack'; b.type = 'button'; b.setAttribute('aria-label', '세종월드교회 앱 모음으로 돌아가기');
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>앱 모음</span>';
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>앱 모음</span>';
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); leave(); });
-    document.body.appendChild(b);
-    b.classList.add('mini');
-    if (window.MutationObserver) new MutationObserver(function () { if (!document.getElementById('sjBack')) { document.body.appendChild(b); } }).observe(document.body, {childList: true});
+    function place() {
+      var slot = document.querySelector('#hdr');
+      if (slot ? b.parentNode === slot : b.parentNode === document.body) return;
+      b.classList.toggle('in', !!slot);
+      if (slot) slot.insertBefore(b, slot.firstChild);
+      else document.body.appendChild(b);
+    }
+    place();
+    if (window.MutationObserver) new MutationObserver(place).observe(document.body, {childList: true, subtree: true});
   }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 })();
@@ -183,7 +190,7 @@
     </button>
     <button type="button" class="tab" data-page="library">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.2h5.6A2.4 2.4 0 0 1 12 7.6V20a2 2 0 0 0-2-2H4z"/><path d="M20 5.2h-5.6A2.4 2.4 0 0 0 12 7.6V20a2 2 0 0 1 2-2h6z"/></svg>
-      <span>60구절</span>
+      <span>전체 구절</span>
     </button>
     <button type="button" class="tab" data-page="test">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 20.2h15"/><path d="m6.5 16.2 3.6-9.4 2.9 5.8 2.4-3.8 2.1 7.4"/></svg>

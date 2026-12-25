@@ -1,5 +1,5 @@
 /* 말씀하루 service worker — 오프라인 셸, 네트워크 우선 내비게이션 */
-const CACHE = 'malssumharu-v11';
+const CACHE = 'malssumharu-v12';
 const ASSETS = [
   './',
   './index.html',
