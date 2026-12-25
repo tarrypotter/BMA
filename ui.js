@@ -284,7 +284,7 @@
       '<div class="fieldrow"><span>언어</span>' + sel('examLang', [['ko', '한국어'], ['en', 'NIV 영어']], testLang()) + '</div>' +
       '<div class="summary"><span>' + esc(label) + '</span><b>' + METHOD[testMode] + '</b>' +
       '<small>' + (testLang() === 'en' ? 'NIV 영어' : '한국어') + ' · 출제 가능 ' + pool.length + '구절</small></div>' +
-      (shortPool(pool, spec) && testLang() === 'ko' && koLoad !== 'fail' ? '<div class="notice" role="status"><p>한국어 본문을 준비하고 있어요. <span id="koprogress">' + koCount() + '</span> / 60</p></div>'
+      (shortPool(pool, spec) && testLang() === 'ko' && koLoad !== 'fail' ? '<div class="notice" style="margin-bottom:12px" role="status"><p>한국어 본문을 준비하고 있어요. <span id="koprogress">' + koCount() + '</span> / 60</p></div>'
         : shortPool(pool, spec) ? '<div class="notice"><p>이 범위는 ' + spec.count + '구절이 필요한데 ' + pool.length + '구절만 준비됐어요. 본문을 먼저 불러오거나 영어 NIV로 바꿔 주세요.</p>' +
         '<div class="duo"><button type="button" class="btn soft sm" data-action="precache">한국어 60구절 준비</button>' +
         '<button type="button" class="btn ghost sm" data-ui="uselang">NIV 영어로</button></div></div>' : '') +
