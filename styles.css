@@ -59,6 +59,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html {
+  overflow-x: clip;
   touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -174,12 +175,19 @@ b, strong { font-weight: 750; }
   border: 0; background: none; border-radius: 19px;
   padding: 7px 0 8px; color: var(--muted);
   font-size: 11.5px; font-weight: 700; letter-spacing: -.2px;
-  transition: color .18s ease, background .18s ease, transform .12s ease;
+  position: relative; z-index: 1;
+  transition: color .2s, transform .2s cubic-bezier(.32,.72,0,1);
 }
-.tab svg { width: 21px; height: 21px; }
+.tab svg { width: 21px; height: 21px; transition: transform .3s cubic-bezier(.32,.72,0,1); }
 .tab span { line-height: 1; }
 .tab.active { color: var(--brand); background: var(--brand-soft); }
-.tab:active { transform: scale(.95); }
+.tab:active { transform: scale(.9); }
+.tab.active svg { transform: translateY(-1px) scale(1.06); }
+/* 고른 칸 뒤의 배경이 새 칸으로 미끄러집니다 (fx.js) */
+.tabbar__inner { position: relative; }
+.fx-s{position:absolute;left:0;top:0;z-index:0;pointer-events:none;opacity:0;transition:transform .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1),height .42s cubic-bezier(.32,.72,0,1)}
+.tabbar .fx-s { border-radius: 19px; background: var(--brand-soft); }
+.tabbar__inner.fx .tab.active { background: none; }
 
 body.exam .tabbar { display: none; }
 body.exam .app { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
@@ -640,19 +648,19 @@ textarea.input { min-height: 96px; line-height: 1.7; resize: vertical; }
 .topicbar__row small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* ---------- search sheet ---------- */
-.sheet { position: fixed; inset: 0; z-index: 90; display: none; }
-.sheet.on { display: block; }
-.sheet__scrim { position: absolute; inset: 0; background: rgba(12, 22, 16, .38); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: fade .18s ease; }
-@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.sheet { position: fixed; inset: 0; z-index: 90; visibility: hidden; pointer-events: none; transition: visibility 0s linear .42s; }
+.sheet.on { visibility: visible; pointer-events: auto; transition: visibility 0s; }
+.sheet__scrim { position: absolute; inset: 0; background: rgba(12, 22, 16, .38); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; transition: opacity .3s; }
+.sheet.on .sheet__scrim { opacity: 1; }
 .sheet__panel {
   position: absolute; left: 0; right: 0; bottom: 0;
   min-height: 56dvh; max-height: 84dvh; display: flex; flex-direction: column;
   padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
   background: var(--paper); border-radius: 26px 26px 0 0;
   box-shadow: 0 -20px 60px -20px rgba(10, 20, 14, .5);
-  animation: sheetup .26s cubic-bezier(.22, .9, .3, 1) both;
+  transform: translateY(105%); transition: transform .42s cubic-bezier(.32,.72,0,1);
 }
-@keyframes sheetup { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+.sheet.on .sheet__panel { transform: none; }
 .sheet__grab { width: 38px; height: 4px; border-radius: 999px; background: var(--line); margin: 0 auto 10px; }
 .searchrow { display: flex; align-items: center; gap: 9px; padding: 4px 4px 4px 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--muted); }
 .searchrow input { flex: 1; min-width: 0; height: 44px; border: 0; background: none; outline: none; font-size: 16px; color: var(--ink); }

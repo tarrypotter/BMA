@@ -513,7 +513,10 @@
 
   /* ---------------- navigation ---------------- */
   let preTestLang = null;
+  /* 메뉴 차례: 간 쪽에서 밀려 들어오게. 구절과 연습은 '전체 구절'의 안쪽 */
+  var PAGE_AT = { today: 0, library: 1, detail: 2, practice: 3, test: 4, memo: 5, more: 6 }, moved = 0;
   navigate = function (p) {
+    moved = (PAGE_AT[p] || 0) - (PAGE_AT[page] || 0);
     var wasTest = page === 'test';
     if (p === 'test' && !wasTest) {
       preTestLang = state.language;
@@ -590,7 +593,7 @@
     function open() {
       sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false');
       input.value = ''; run();
-      setTimeout(function () { input.focus(); }, 60);
+      setTimeout(function () { input.focus({ preventScroll: true }); }, 60);
     }
     function close() { sheet.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); }
     input.addEventListener('input', run);
@@ -682,7 +685,8 @@
 
   function fx() {
     var view = $1('#view');
-    if (view) { view.classList.remove('in'); void view.offsetWidth; view.classList.add('in'); }
+    if (view && moved) { view.classList.remove('in'); FX.view(view, moved); moved = 0; }
+    else if (view) { view.classList.remove('in'); void view.offsetWidth; view.classList.add('in'); }
     $$('[data-ring]').forEach(function (el) {
       var target = el.getAttribute('data-ring');
       requestAnimationFrame(function () {
@@ -691,6 +695,8 @@
       });
     });
   }
+
+  FX.slide($1('.tabbar__inner'), [['', '.active']]);
 
   /* ---------------- ui-only interactions ---------------- */
   document.addEventListener('click', function (e) {
