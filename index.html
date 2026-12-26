@@ -116,10 +116,10 @@
 </script>
 <style>
 /* 앱으로 열 때 잠깐 뜨는 시작 화면. 휴대폰이 먼저 그리는 첫 화면(manifest 배경색, splash/ 그림)과 색·아이콘 자리가 같아야 이어져 보입니다 */
-#launch{display:none;position:fixed;inset:0;z-index:2147483600;overflow:hidden;background:#14503a;box-shadow:0 0 0 160px #14503a;color:#fffefb;font-family:"Nanum Myeongjo",AppleMyungjo,"Noto Serif KR",serif;text-align:center;-webkit-user-select:none;user-select:none}
+#launch{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483600;overflow:hidden;background:#14503a;box-shadow:0 0 0 160px #14503a;color:#fffefb;font-family:"Nanum Myeongjo",AppleMyungjo,"Noto Serif KR",serif;text-align:center;-webkit-user-select:none;user-select:none}
 #launch.on{display:block}
 #launch.off{opacity:0;pointer-events:none;transition:opacity .32s ease}
-#launch>div{position:absolute;inset:0;transform:translateY(var(--y,0px))}
+#launch>div{position:absolute;top:0;right:0;bottom:0;left:0;transform:translateY(var(--y,0px))}
 #launch img{position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px}
 #launch p{position:absolute;left:0;right:0;top:calc(50% + 78px);margin:0;font-size:22px;font-weight:700;line-height:1.35;letter-spacing:-.02em;animation:launchName .5s .08s both}
 #launch small{display:block;margin-bottom:2px;font-size:13px;font-weight:500;letter-spacing:0;color:#e7f0e9}

@@ -136,16 +136,16 @@
   function vToday() {
     var v = VERSES[todayIndex()];
     var done = countDone();
-    return '<div class="screen">' +
+    return '<div class="screen cols cols--today">' +
       '<section class="journey">' +
       '<div class="journey__row"><span class="daytag">DAY ' + (dayNo() + 1) + '</span>' +
       '<span class="journey__meta">' + done + ' / 60 · ' + Math.round(done / 60 * 100) + '%</span></div>' +
       track(pct(done, 60)) + weekStrip() +
       '</section>' +
-      '<div class="sechead"><h1>오늘의 말씀</h1>' +
+      '<div class="col-main"><div class="sechead"><h1>오늘의 말씀</h1>' +
       '<span class="pillsm">' + (state.read[localDate()] ? '오늘 학습 완료' : '하루 한 구절') + '</span></div>' +
-      verseHero(v) +
-      '<div class="duo">' +
+      verseHero(v) + '</div>' +
+      '<div class="col-side"><div class="duo">' +
       '<button type="button" class="tile" data-action="practice" data-id="' + v.id + '">' + icon('spark', 20) +
       '<span><b>빈칸 암송</b><small>단어 가리고 연습</small></span></button>' +
       '<button type="button" class="tile" data-action="test" data-id="' + v.id + '">' + icon('pen', 20) +
@@ -160,7 +160,7 @@
       '<li><b>빈칸</b> 중요한 단어부터 채워 봐요.</li>' +
       '<li><b>복습</b> 예정된 구절을 다시 확인해요.</li>' +
       '</ol></details>' +
-      '</div>';
+      '</div></div>';
   }
 
   /* ---------------- library ---------------- */
@@ -196,10 +196,10 @@
   /* ---------------- detail ---------------- */
   function vDetail() {
     var v = current();
-    return '<div class="screen">' +
-      '<button type="button" class="backlink" data-action="back">' + icon('back', 18) + '전체 구절</button>' +
-      verseHero(v, { detail: true }) +
-      '<div class="pager"><button type="button" class="pager__btn" data-action="verseprev">' + icon('back', 18) + '이전</button>' +
+    return '<div class="screen cols cols--detail">' +
+      '<div class="col-main"><button type="button" class="backlink" data-action="back">' + icon('back', 18) + '전체 구절</button>' +
+      verseHero(v, { detail: true }) + '</div>' +
+      '<div class="col-side"><div class="pager"><button type="button" class="pager__btn" data-action="verseprev">' + icon('back', 18) + '이전</button>' +
       '<span class="pager__mid">' + (selected + 1) + ' / 60</span>' +
       '<button type="button" class="pager__btn" data-action="versenext">다음' + icon('arrow', 18) + '</button></div>' +
       '<div class="duo">' +
@@ -208,7 +208,7 @@
       '</div>' +
       '<button type="button" class="btn soft full" data-action="openmemo" data-id="' + v.id + '">' + icon('memo', 18) + '타이핑 암송 노트</button>' +
       '<button type="button" class="linkbtn" data-action="reload">본문 다시 불러오기</button>' +
-      '</div>';
+      '</div></div>';
   }
 
   /* ---------------- practice ---------------- */
@@ -484,7 +484,7 @@
       '<div class="statcard__grid"><div><b>' + done + '</b><small>암송 구절</small></div>' +
       '<div><b>' + streak() + '</b><small>연속 학습일</small></div>' +
       '<div><b>' + avg + '</b><small>평균 점수</small></div></div></section>' +
-      '<section class="panel"><div class="panel__head"><b>최근 12주</b><small>최장 ' + heat.maxRun + '일 연속</small></div>' +
+      '<div class="panels"><section class="panel"><div class="panel__head"><b>최근 12주</b><small>최장 ' + heat.maxRun + '일 연속</small></div>' +
       heat.html + '<div class="heatkey">적음<i></i><i class="m"></i><i class="on"></i>많음</div></section>' +
       '<section class="panel"><div class="panel__head"><b>주제별 진행</b></div>' +
       Object.keys(TOPICS).map(function (t) {
@@ -506,7 +506,7 @@
       '<section class="panel"><div class="panel__head"><b>오프라인</b></div>' +
       '<button type="button" class="btn soft full" data-action="precache">한국어 60구절 저장</button>' +
       '<p class="hint" id="cacheprogress">한국어 ' + VERSES.filter(function (v) { return getText(v, 'ko'); }).length + ' / 60 · 영어 NIV 기본 포함</p>' +
-      '<p class="note">본문을 처음 받을 때만 인터넷이 필요해요. 한 번 저장하면 비행기 모드에서도 열려요.</p></section>' +
+      '<p class="note">본문을 처음 받을 때만 인터넷이 필요해요. 한 번 저장하면 비행기 모드에서도 열려요.</p></section></div>' +
       '<p class="foot">말씀하루 · 60구절 · 기록은 이 기기에만 저장돼요</p>' +
       '</div>';
   }
@@ -662,6 +662,7 @@
   render = function () {
     var running = page === 'test' && quizQueue.length > 0 && quizPos < quizQueue.length;
     document.body.classList.toggle('exam', running);
+    document.body.setAttribute('data-at', page);   // 넓은 화면에서 화면마다 폭이 달라요
     var view = $1('#view');
     view.innerHTML = page === 'today' ? vToday()
       : page === 'library' ? vLibrary()
